@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tesla authorization code</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
+    code, textarea { font-family: ui-monospace, Menlo, Consolas, monospace; }
+    textarea { width: 100%; min-height: 6rem; padding: 0.6rem; box-sizing: border-box; }
+    .ok { color: #0a7; }
+    .err { color: #c22; }
+    button { margin-top: 0.5rem; padding: 0.4rem 0.8rem; }
+  </style>
+</head>
+<body>
+  <h1>Tesla authorization code</h1>
+  <p id="status">Reading the callback URL…</p>
+  <textarea id="code" readonly placeholder="Authorization code will appear here"></textarea>
+  <div>
+    <button type="button" id="copy">Copy code</button>
+  </div>
+  <p>This code expires in a few minutes. Send it back so it can be exchanged for tokens immediately. Do not share it in a public place.</p>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const error = params.get("error");
+    const desc = params.get("error_description");
+    const status = document.getElementById("status");
+    const box = document.getElementById("code");
+    if (error) {
+      status.className = "err";
+      status.textContent = "Tesla returned an error: " + error + (desc ? " — " + desc : "");
+    } else if (code) {
+      status.className = "ok";
+      status.textContent = "Success. Copy this code and send it back right away:";
+      box.value = code;
+    } else {
+      status.className = "err";
+      status.textContent = "No code was found in the URL. The redirect URI may not match the app registration.";
+    }
+    document.getElementById("copy").addEventListener("click", async () => {
+      if (!box.value) return;
+      try {
+        await navigator.clipboard.writeText(box.value);
+        document.getElementById("copy").textContent = "Copied";
+      } catch (e) {
+        box.select();
+        document.execCommand("copy");
+      }
+    });
+  </script>
+</body>
+</html>
